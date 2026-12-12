@@ -49,6 +49,15 @@ The KIA logo on the back (the lower half's outer face) is cut 0.6 mm deep, 3 lay
 
 Without the `_kia` part, the logo is simply a 0.6 mm deboss.
 
+## B3D Labs edition (no KIA logo)
+
+`Snap_B3D/` holds a second set of the four snap cases without the KIA logo, for copies that will be sold:
+
+- the back is blank where the logo was. The base model's 0.2 mm engraving is filled flush, so nothing shows in a one-colour print either;
+- the front carries one larger B3D Labs logo, 13 mm tall instead of 9 mm in the lower left corner, as a 0.6 mm flush inlay. On the rugged case the front panel starts a little higher to make room; on the trail case the logo sits in the lower left corner of the panel, above the boot.
+
+The joints, fit and outside shape are the same as in `Snap/`. Add `snap_b3d_*_upper_logo.stl` to the upper half as one more part and give it the logo's filament; without it the logo is a deboss. The lower halves have no logo part.
+
 ## Files
 
 Each design has its own folder; the shared source lives in `Original/`.
@@ -60,6 +69,7 @@ Each design has its own folder; the shared source lives in `Original/`.
 | `Snap/`, `Hinge/`, `Magnet/` | `<joint>_rugged_{upper,lower}.stl` (grey body) and `<joint>_rugged_{upper,lower}_accent.stl` (orange band and logo inlay): the rugged variant. `<joint>_rugged_assembly.glb`: its two-colour preview |
 | `Snap/`, `Hinge/`, `Magnet/` | `<joint>_trail_{upper,lower}.stl` (black body), `<joint>_trail_{upper,lower}_accent.stl` (orange frames, cap, tab and boot) and `<joint>_trail_assembly.glb`: the trail variant |
 | `Snap/`, `Hinge/`, `Magnet/` | `<joint>_lower_kia.stl`, `<joint>_{ridge,rugged,trail}_lower_kia.stl`: the KIA logo inlay for each lower half (see **KIA logo in colour**). The assembly previews show it in colour |
+| `Snap_B3D/` | `snap_b3d_*`, `snap_b3d_{ridge,rugged,trail}_*`: the snap cases without the KIA logo (see **B3D Labs edition**). `..._upper_logo.stl` is the B3D Labs inlay, `snap_b3d_ridge.3mf` a ready Bambu Studio plate of the grip-ridge case |
 | `Split/` | `{upper,lower}_flat.stl`: an earlier plain split with no joint (and no logo) |
 | `Original/` | `split.scad`: the parametric source for every design. `split_grip_ridge.scad`, `split_rugged.scad` and `split_trail.scad`: its grip-ridge, rugged and trail copies. `from_openscad.stl`: the unsplit base case the sources build on. `B3D_Labs.svg`: the logo debossed into the upper half. `digital_only.*`: the earlier step that removed the mechanical-key slot |
 
@@ -105,6 +115,7 @@ Open `Original/split.scad` in [OpenSCAD](https://openscad.org/) (a recent nightl
 - **Render Options:** `part` = `assembly` / `exploded` / `upper` / `lower` / `coupon`, and `joint_style`.
 - **Snap Latches, Hinge, Magnets:** dimensions and clearances for each joint.
 - **Logo:** turn the deboss on or off, or swap the SVG.
+- **Branding:** `kia` (KIA logo and small B3D Labs logo) or `b3d` (no KIA logo, large B3D Labs logo), with the large logo's height and centre.
 
 The rugged variant lives in `Original/split_rugged.scad`, a copy of `split.scad` with three more groups: **Rugged Band**, **Bumpers** and **Face Styling**. Its **Render Options** gain `colour_part` = `all` / `body` / `accent`. The trail variant lives in `Original/split_trail.scad`, with the same `colour_part` and the groups **Window Frames**, **Caps and Boot**, **Colour Split** and **Face Styling**. Its wrappers are `<Joint>/<joint>_trail.scad`.
 

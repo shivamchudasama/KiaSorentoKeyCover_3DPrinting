@@ -52,6 +52,8 @@
 // Logo:     B3D_Labs.svg, small, cut logo_depth into the upper half's outer
 //           face directly behind the KIA logo; on the upper half,
 //           colour_part = "kia" gives its inlay, so both logos share a colour.
+// Branding: branding = "b3d" drops the KIA logo (fills the engraving flush) and
+//           enlarges the B3D Labs one, for copies to sell (Snap_B3D/).
 //
 // Printing: Print both halves outer face down (flip the upper half 180 deg in
 //           the slicer). Print part = "coupon" first; it tests the selected
@@ -188,6 +190,22 @@ logo_height = 9;
 logo_center = [7.76, 7.49];
 // Cut depth: 3 layers, the same as kia_depth (mm)
 logo_depth = 0.6;
+
+/* [Branding] */
+// "kia": KIA logo on the lower face, small B3D Labs logo on the upper.
+// "b3d": no KIA logo (the base model's engraving is filled flush) and one
+// larger B3D Labs logo on the upper face, in the lower left corner: its left and
+// bottom edges where the small one's are (X 3.92, Y 3);
+// the upper panel and grip lines start higher to clear it
+branding = "kia"; // ["kia", "b3d"]
+// Height and centre of the large logo; strokes and gaps ~0.62 mm, and
+// 11.1 mm wide (mm)
+brand_logo_height = 13;
+brand_logo_center = [9.47, 9.5];
+// Bottom Y of the upper panel and of the upper grip lines (three pitches up
+// from grip_y) beside the larger logo, whose top is at Y 16 (mm)
+brand_panel_y0 = 18.5;
+brand_grip_y0 = 17.8;
 
 /* [KIA Logo] */
 // The base model engraves the KIA logo 0.2 mm deep in the lower face; it is
@@ -378,8 +396,17 @@ $coupon = false;
 // -----------------------------------------------------------------------------
 // Base 3D Model
 // -----------------------------------------------------------------------------
-module base_model() {
+module raw_model() {
     import("from_openscad.stl", convexity=10);
+}
+
+// The base case; without KIA branding its 0.2 mm KIA engraving is filled
+// flush, by a plug 0.02 mm wider and 0.05 mm deeper than the engraving
+module base_model() {
+    raw_model();
+    if (branding != "kia")
+        translate([0, 0, -face_z])
+            linear_extrude(height = 0.25) kia_2d();
 }
 
 // 2D slice profile at the Z = 0 parting plane (the four wall posts)
@@ -944,11 +971,13 @@ module panel_2d(p) {
 // Shallow grooves on either face: window bezel, panel outline, grip lines,
 // kept 1 mm inside the flat face
 module grooves_2d(s) {
+    raised = s > 0 && branding == "b3d"; // clear of the larger logo
+    upper_panel = raised ? [panel[0], brand_panel_y0, panel[2], panel[3]] : panel;
     intersection() {
         union() {
             outline_groove_2d() offset(r = bezel_gap + groove_w / 2) window_2d(s);
-            outline_groove_2d() panel_2d(s > 0 ? panel : panel_lower);
-            for (g = grip_x, y = [grip_y[0] : grip_pitch : grip_y[1]])
+            outline_groove_2d() panel_2d(s > 0 ? upper_panel : panel_lower);
+            for (g = grip_x, y = [raised ? brand_grip_y0 : grip_y[0] : grip_pitch : grip_y[1]])
                 translate([g[0], y - grip_w / 2]) square([g[1] - g[0], grip_w]);
         }
         offset(delta = -1) face_2d(s);
@@ -1098,7 +1127,7 @@ module kia_2d() {
             translate(kia_box[0]) square(kia_box[1] - kia_box[0]);
             projection(cut = true)
                 translate([0, 0, face_z - 0.1])
-                    base_model();
+                    raw_model();
         }
 }
 
@@ -1128,15 +1157,15 @@ module lower_all() {
             lower_half_flat();
         }
         if (face_styling) face_styling_cut(-1);
-        kia_cut();
+        if (branding == "kia") kia_cut();
     }
 }
 
 // Body, accent or whole lower half, or its KIA logo inlay ("kia")
 module part_lower(which = colour_part) {
-    if (which == "kia")
-        kia_inlay();
-    else
+    if (which == "kia") {
+        if (branding == "kia") kia_inlay();
+    } else
         colour_split(which) lower_all();
 }
 
@@ -1165,8 +1194,9 @@ module upper_half_press_fit() {
 
 // B3D Labs logo outline on the upper face
 module logo_2d() {
-    translate(logo_center)
-        resize([0, logo_height], auto = true)
+    big = branding == "b3d";
+    translate(big ? brand_logo_center : logo_center)
+        resize([0, big ? brand_logo_height : logo_height], auto = true)
             import(logo_file, center = true);
 }
 
